@@ -182,8 +182,8 @@ form{
   opacity:0;transform:translateY(25px);transition:all 0.8s ease;
 }
 form.visible{opacity:1;transform:translateY(0);}
-form input, form select{width:100%;padding:16px;margin-bottom:18px;border-radius:12px;border:1px solid rgba(0,0,0,0.1);background:#fff;color:var(--text-dark);}
-form input:focus, form select:focus{border-color:var(--primary-gold);outline:none;box-shadow:0 5px 15px rgba(184,155,94,0.2);}
+form input, form select , form textarea{width:100%;padding:16px;margin-bottom:18px;border-radius:12px;border:1px solid rgba(0,0,0,0.1);background:#fff;color:var(--text-dark);}
+form input:focus, form select:focus , form textarea:focus{border-color:var(--primary-gold);outline:none;box-shadow:0 5px 15px rgba(184,155,94,0.2);}
 .success-message{text-align:center;color:var(--primary-gold);display:none;margin-top:18px;font-weight:600;}
 
 /* FOOTER */
@@ -335,17 +335,23 @@ form input:focus, form select:focus{border-color:var(--primary-gold);outline:non
       <input type="text" id="name" placeholder="Your Name" required>
       <input type="email" id="email" placeholder="Email Address" required>
       <input type="tel" id="phone" placeholder="Phone Number" required>
+      
       <select id="interest" required>
         <option value="">Select Space Type</option>
         <option>Startup Office</option>
         <option>Corporate Floor</option>
         <option>Retail/Business Unit</option>
       </select>
+
+      <!-- NEW MESSAGE TEXTAREA -->
+      <textarea id="message" placeholder="Your Message" required></textarea>
+
       <button type="submit" class="btn btn-primary">Submit</button>
       <p class="success-message" id="successMessage">Thank you! We will contact you soon.</p>
     </form>
   </div>
 </section>
+
 
 <!-- FOOTER -->
 <footer class="footer">
@@ -378,7 +384,11 @@ form input:focus, form select:focus{border-color:var(--primary-gold);outline:non
 </footer>
 
 <!-- SCRIPTS -->
+ <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+
 <script>
+    emailjs.init("CZME4fijJXGNAVGht"); 
+
 document.addEventListener("DOMContentLoaded", function () {
 
   /* ===============================
@@ -435,19 +445,33 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener("scroll", revealOnScroll);
   revealOnScroll();
 
-  /* ===============================
-     FORM SUBMISSION (DEMO)
-  =============================== */
-  const form = document.getElementById("inquiryForm");
-  const successMsg = document.getElementById("successMessage");
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    successMsg.style.display = "block";
-    form.reset();
-  });
+  const form = document.getElementById("inquiryForm");
+    const successMsg = document.getElementById("successMessage");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      emailjs.send("service_1w3ald4", "template_wvjsn3l", {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value,
+        interest: document.getElementById("interest").value,
+        message: document.getElementById("message").value
+      })
+      .then(function () {
+        successMsg.style.display = "block";
+        form.reset();
+      }, function (error) {
+        alert("Failed to send message. Please try again.");
+        console.log("EmailJS Error:", error);
+      });
+
+    });
 
 });
+
+ 
 </script>
 
 
